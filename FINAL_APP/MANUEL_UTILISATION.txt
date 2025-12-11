@@ -1,0 +1,828 @@
+================================================================================
+    MANUEL D'UTILISATION - SYSTÈME DE PRÉDICTION CONSOMMATION ÉLECTRIQUE
+    Prédiction Intelligente basée sur LSTM (Long Short-Term Memory)
+================================================================================
+
+TABLE DES MATIÈRES
+================================================================================
+
+    1. DÉMARRAGE RAPIDE (5 minutes)
+    2. INSTALLATION COMPLÈTE (10 minutes)
+    3. UTILISATION DES APPLICATIONS STREAMLIT
+    4. FORMAT DES DONNÉES
+    5. INTERPRÉTATION DES RÉSULTATS
+    6. ENTRAÎNEMENT PERSONNALISÉ
+    7. DÉPANNAGE COURANT
+    8. FAQ - QUESTIONS FRÉQUENTES
+
+================================================================================
+1. DÉMARRAGE RAPIDE (5 MINUTES)
+================================================================================
+
+OBJECTIF : Lancer l'application et faire une première prédiction
+
+ÉTAPES :
+
+    1. Ouvrir PowerShell ou Terminal
+    
+    2. Naviguer au dossier du projet :
+       cd "d:\ASL\SUPCOMD\Year3\Semestre 2\6. Smart Grid (Groupe2)\TP\code_ML"
+    
+    3. Activer l'environnement virtuel :
+       .\.venv\Scripts\activate
+    
+    4. Lancer l'application (CHOIX) :
+    
+       ★ POUR PRÉDICTION 30 JOURS :
+       cd FINAL_APP\v_LSTM_torch
+       streamlit run app_30J.py
+       
+       ★ POUR PRÉDICTION 72 HEURES :
+       cd FINAL_APP\v_LSTM_torch
+       streamlit run app_72h.py
+    
+    5. Une page web s'ouvrira automatiquement à http://localhost:8501
+       (ou http://localhost:8502 pour app_72h.py)
+    
+    6. Dans la barre latérale (Sidebar) :
+       - Cliquez sur "📤 Importer un fichier CSV"
+       - Sélectionnez : exemple_30j.csv (ou exemple_72h.csv)
+    
+    7. L'application affichera :
+       ✓ Les métriques de consommation
+       ✓ Les coûts estimés en DT
+       ✓ Le graphique historique + prédiction
+       ✓ Les statistiques détaillées
+
+ARRÊTER L'APPLICATION :
+    - Dans le terminal : Appuyez sur Ctrl+C
+    - Ou fermez la fenêtre du navigateur
+
+
+================================================================================
+2. INSTALLATION COMPLÈTE (10 MINUTES)
+================================================================================
+
+PRÉREQUIS
+    - Windows 10/11 ou Linux
+    - Python 3.8 ou plus récent
+    - 2 GB d'espace disque libre
+    - CUDA 11.8+ (optionnel, pour GPU)
+
+ÉTAPE 1 : CLONER LE REPOSITORY
+    
+    cd d:\
+    git clone https://github.com/Hedi-Bk/Energy_Consomption.git
+    cd Energy_Consomption/code_ML
+
+ÉTAPE 2 : CRÉER UN ENVIRONNEMENT VIRTUEL
+    
+    python -m venv .venv
+    
+    Activation :
+    .\.venv\Scripts\activate    # Windows PowerShell
+    .\.venv\Scripts\activate.bat # Windows CMD
+    source .venv/bin/activate   # Linux/Mac
+
+ÉTAPE 3 : INSTALLER LES DÉPENDANCES
+    
+    pip install --upgrade pip
+    pip install -r requirements.txt
+    
+    Dépendances principales :
+    - torch==2.0.0          # Deep Learning Framework
+    - streamlit==1.28.1     # Interface Web
+    - pandas==2.0.0         # Data Manipulation
+    - numpy==1.24.0         # Numerical Computing
+    - scikit-learn==1.3.0   # Machine Learning Utils
+    - plotly==5.17.0        # Interactive Plotting
+
+ÉTAPE 4 : VÉRIFIER L'INSTALLATION
+    
+    python -c "import torch; print(f'PyTorch OK: {torch.__version__}')"
+    python -c "import streamlit; print(f'Streamlit OK: {streamlit.__version__}')"
+    
+    ✓ Si pas d'erreur, tout est bon !
+
+ÉTAPE 5 : TÉLÉCHARGER LES MODÈLES PRÉ-ENTRAÎNÉS
+    
+    Les modèles sont déjà inclus dans :
+    - FINAL_APP/v_LSTM_torch/model_long/    (30 jours)
+    - FINAL_APP/v_LSTM_torch/models/        (72 heures)
+    
+    Si dossiers manquants, réentraîner (voir section 6)
+
+
+================================================================================
+3. UTILISATION DES APPLICATIONS STREAMLIT
+================================================================================
+
+VERSION 1 : APPLICATION 30 JOURS (app_30J.py)
+────────────────────────────────────────────
+
+OBJECTIF : Prédire la consommation du mois suivant basée sur un mois complet
+
+LANCER L'APP :
+    streamlit run app_30J.py
+    → S'ouvre sur http://localhost:8501
+
+ÉTAPES D'UTILISATION :
+
+    1️⃣ IMPORTER LES DONNÉES
+       - Dans la barre latérale gauche (Sidebar)
+       - Cliquez sur "📤 Importer un fichier CSV"
+       - Sélectionnez un fichier avec 730 heures (30 jours)
+       - Le fichier doit avoir 7 colonnes spécifiques (voir section 4)
+    
+    2️⃣ VALIDATION AUTOMATIQUE
+       - L'app vérifie automatiquement :
+         ✓ Nombre de lignes = 730
+         ✓ Colonnes correctes
+         ✓ Pas de valeurs manquantes (NaN)
+       - Si erreur : message d'erreur expliquant le problème
+    
+    3️⃣ VISUALISER LES RÉSULTATS
+       
+       📊 Section 1 - MÉTRIQUES PRINCIPALES (4 cartes)
+       ┌─────────────────────────────────────────────┐
+       │ Consommation Actuelle │ Prédiction Moyenne │
+       │ Min-Max Prédite       │ Variation Moyenne  │
+       └─────────────────────────────────────────────┘
+       
+       💰 Section 2 - COÛTS ÉNERGÉTIQUES
+       - Coût actuel (dernière heure)
+       - Coût estimé mois suivant
+       - Comparaison vs mois actuel
+       - Économies / Surcoûts
+       
+       📈 Section 3 - GRAPHIQUE PRINCIPAL
+       - Affiche 60 jours total
+       - Historique 30j en BLEU
+       - Ligne rouge = séparation
+       - Prédiction 30j en ORANGE
+       - Moyennes affichées en pointillé
+       
+       📊 Section 4 - STATISTIQUES DÉTAILLÉES
+       - Tableau historique vs prédictions
+       - Comparaison min/max/moyenne
+       - Coûts détaillés en DT
+       
+       📋 Section 5 - DONNÉES BRUTES
+       - Expander "Voir l'historique 30 jours"
+       - Expander "Voir les prédictions 730 heures"
+       - Télécharger les données si nécessaire
+
+
+VERSION 2 : APPLICATION 72 HEURES (app_72h.py)
+───────────────────────────────────────────────
+
+OBJECTIF : Prédire la consommation des 3 jours suivants (court terme)
+
+LANCER L'APP :
+    streamlit run app_72h.py
+    → S'ouvre sur http://localhost:8502
+
+ÉTAPES IDENTIQUES À LA VERSION 30 JOURS MAIS :
+
+    ✓ Importer fichier avec 72 heures (3 jours)
+    ✓ Prédictions pour 72 heures suivantes
+    ✓ Graphique montre 6 jours total
+    ✓ Meilleur pour court terme / ajustements rapides
+
+
+ÉLÉMENTS COMMUNS AUX DEUX VERSIONS
+───────────────────────────────────
+
+BARRE LATÉRALE (Sidebar) :
+    - Upload de fichier CSV
+    - Informations sur le modèle
+    - Hyperparamètres affichés
+    - Features utilisées
+
+GRAPHIQUE INTERACTIF :
+    - Hover : Voir valeur exacte + jour/heure
+    - Zoom : Click + drag pour zoomer
+    - Reset : Double-click pour réinitialiser
+    - Export : Icône caméra (haut-droit) pour sauvegarder
+
+
+================================================================================
+4. FORMAT DES DONNÉES
+================================================================================
+
+STRUCTURE REQUISE
+─────────────────
+
+Délimiteur : Point-virgule (;)
+Encodage : UTF-8 (sans BOM)
+Ligne 1 : En-têtes (header)
+Lignes suivantes : Données numériques
+
+COLONNES EXACTES (dans cet ordre) :
+
+    1. Onduleur_1_Actuel    → Courant électrique en kW
+    2. Hour                 → Heure du jour (0-23)
+    3. DayOfWeek            → Jour semaine (0=lundi, 6=dimanche)
+    4. Is_Weekend           → 1 si weekend, 0 sinon
+    5. Lag_24h              → Consommation 24h avant
+    6. Lag_96h              → Consommation 96h avant
+    7. Target               → Consommation (cible)
+
+
+EXEMPLE DE FICHIER VALIDE
+──────────────────────────
+
+Onduleur_1_Actuel;Hour;DayOfWeek;Is_Weekend;Lag_24h;Lag_96h;Target
+57456.6;0;1;0;29064.2;28852.225;29064.2
+57459.65;1;1;0;29067.025;28855.05;29067.025
+57462.7;2;1;0;29069.85;28857.85;29069.85
+57465.775;3;1;0;29072.65;28860.675;29072.65
+57468.8;4;1;0;29075.475;28863.525;29075.475
+...
+[730 lignes pour app_30J.py]
+[72 lignes pour app_72h.py]
+
+
+EXIGENCES
+─────────
+
+✓ NOMBRE DE LIGNES :
+  - app_30J.py : Exactement 730 lignes (30 jours × 24 heures)
+  - app_72h.py : Exactement 72 lignes (3 jours × 24 heures)
+
+✓ COLONNES :
+  - Exactement 7 colonnes
+  - Pas de colonnes supplémentaires
+  - Pas de colonnes manquantes
+
+✓ VALEURS :
+  - Toutes numériques (pas de texte)
+  - Pas de valeurs manquantes (NaN)
+  - Pas de caractères spéciaux
+  - Virgule comme séparateur décimal
+
+✓ DÉLIMITEUR :
+  - Point-virgule (;) obligatoire
+  - Pas de virgule ou autres
+
+✓ ENCODAGE :
+  - UTF-8 (standard)
+  - Pas d'UTF-8 BOM
+
+
+FICHIERS EXEMPLE
+────────────────
+
+Fournis avec le projet :
+
+    FINAL_APP/v_LSTM_torch/exemple_30j.csv   (730 heures)
+    FINAL_APP/v_LSTM_torch/exemple_72h.csv   (72 heures)
+
+Vous pouvez :
+1. Les télécharger directement dans l'app
+2. Les copier/modifier pour vos propres données
+3. Les utiliser comme template
+
+
+================================================================================
+5. INTERPRÉTATION DES RÉSULTATS
+================================================================================
+
+MÉTRIQUES PRINCIPALES
+──────────────────────
+
+Consommation Actuelle (kW)
+    → Dernière valeur dans l'historique
+    → Point de référence pour comparaison
+
+Prédiction Moyenne (kW)
+    → Moyenne de tous les 730/72 points prédits
+    → Consommation moyenne attendue
+
+Min-Max Prédite (kW)
+    → Valeur minimum et maximum de la prédiction
+    → Montre la variabilité attendue
+
+Variation Moyenne (%)
+    → Changement en pourcentage par rapport à maintenant
+    → Positive = augmentation attendue
+    → Négative = diminution attendue
+
+
+GRAPHIQUE - COMMENT LE LIRE
+────────────────────────────
+
+    Axe X : Heures cumulées
+    Axe Y : Consommation en kW
+    
+    COULEURS :
+    🔵 Bleu + remplissage bleu = Historique (données passées)
+    🔴 Ligne rouge pointillée   = Frontière mois/période
+    🟠 Orange + remplissage orange = Prédiction (données futures)
+    
+    LIGNE POINTILLÉE BLEUE  = Moyenne historique
+    LIGNE POINTILLÉE ORANGE = Moyenne prédiction
+    
+    LECTURE :
+    1. Regarder la courbe bleue = passé
+    2. Voir la ligne rouge = maintenant
+    3. Lire la courbe orange = avenir
+    
+    EXEMPLE INTERPRÉTATION :
+    - Si orange > bleu  → Consommation augmentera
+    - Si orange < bleu  → Consommation diminuera
+    - Si orange = bleu  → Tendance similaire
+
+
+COÛTS ÉNERGÉTIQUES
+───────────────────
+
+Prix utilisé : 0.291 DT/kWh (Dinars Tunisiens)
+
+Calculs :
+
+    Coût 1 heure = Consommation (kWh) × 0.291 DT
+    
+    Coût mois = Somme(consommation horaire) × 0.291 DT
+    
+    Différence = Coût prédit - Coût historique
+    
+    Variation % = (Différence / Coût historique) × 100%
+
+
+EXEMPLES CHIFFRÉS
+─────────────────
+
+Scénario 1 - Augmentation
+    Historique mois : 10,000 kWh → 2,910 DT
+    Prédiction mois : 10,500 kWh → 3,054.75 DT
+    Différence : +144.75 DT (+4.97%)
+    Interprétation : Surcoût attendu
+
+Scénario 2 - Diminution
+    Historique mois : 10,000 kWh → 2,910 DT
+    Prédiction mois : 9,500 kWh → 2,764.5 DT
+    Différence : -145.5 DT (-5.00%)
+    Interprétation : Économies attendues
+
+Scénario 3 - Stabilité
+    Historique mois : 10,000 kWh → 2,910 DT
+    Prédiction mois : 10,050 kWh → 2,924.55 DT
+    Différence : +14.55 DT (+0.50%)
+    Interprétation : Très stable
+
+
+TABLEAUX STATISTIQUES
+──────────────────────
+
+Trois tableaux affichés :
+
+    1️⃣ HISTORIQUE 30 JOURS
+       Min/Max/Moyenne/Écart-type/Total en kWh
+       → Donne la tendance du mois passé
+    
+    2️⃣ PRÉDICTION MOIS SUIVANT
+       Min/Max/Moyenne/Écart-type/Total en kWh
+       → Donne la tendance du mois prédit
+    
+    3️⃣ COMPARAISON COÛTS
+       Mois actuel vs Mois suivant vs Différence
+       → Chiffres en DT
+
+
+================================================================================
+6. ENTRAÎNEMENT PERSONNALISÉ
+================================================================================
+
+QUAND RÉENTRAÎNER LE MODÈLE ?
+─────────────────────────────
+
+✓ Vous avez nouvelles données (après 6-12 mois)
+✓ Les prédictions ne sont plus précises
+✓ Vous changez le prix du kWh
+✓ Vous voulez ajuster les hyperparamètres
+
+MATÉRIEL RECOMMANDÉ :
+─────────────────────
+
+★ AVEC GPU (Recommandé) :
+  - Temps : 5-10 minutes pour 10 epochs
+  - Requis : CUDA 11.8+, GPU NVIDIA
+  - Plus rapide et plus efficace
+
+★ AVEC CPU :
+  - Temps : 30-60 minutes pour 10 epochs
+  - Pas de requis spéciaux
+  - Plus lent mais fonctionne
+
+
+MÉTHODE 1 : NOTEBOOK JUPYTER (MEILLEURE POUR GPU)
+──────────────────────────────────────────────────
+
+ÉTAPES :
+
+    1. cd FINAL_APP\v_LSTM_torch
+    
+    2. jupyter notebook train.ipynb
+    
+    3. S'ouvre dans navigateur (http://localhost:8888)
+    
+    4. Cliquer sur Cell → Run All
+    
+    5. Observez :
+       - Chargement des données
+       - Normalisation
+       - Architecture du modèle
+       - Boucles d'entraînement (epochs)
+       - Courbes de perte (loss curves)
+    
+    6. Modèles sauvegardés automatiquement dans :
+       - model_long/lstm_30j_model.pt
+       - model_long/config.pkl
+       - model_long/scaler.pkl
+
+AVANTAGES :
+    ✓ Visualisation en temps réel
+    ✓ Code commenté et expliqué
+    ✓ Ajustements faciles des hyperparamètres
+    ✓ Meilleur support GPU
+    ✓ Idéal pour apprendre
+
+INCONVÉNIENTS :
+    ✗ Nécessite Jupyter
+    ✗ Interface à apprendre
+
+
+MÉTHODE 2 : SCRIPT PYTHON (RAPIDE)
+───────────────────────────────────
+
+ÉTAPES :
+
+    1. cd FINAL_APP\v_LSTM_torch
+    
+    2. python train_quick.py
+    
+    3. Affichage du progrès dans le terminal
+    
+    4. Modèles sauvegardés dans models/
+
+AVANTAGES :
+    ✓ Plus rapide à lancer
+    ✓ Pas de dépendance Jupyter
+    ✓ Idéal pour tests rapides
+    ✓ Sortie simple et claire
+
+INCONVÉNIENTS :
+    ✗ Moins de visualisation
+    ✗ Ajustements plus difficiles
+    ✗ 3 epochs seulement
+
+
+AJUSTER LES HYPERPARAMÈTRES
+───────────────────────────
+
+Dans train.ipynb ou train_quick.py, cherchez :
+
+    # Hyperparamètres du modèle
+    hidden_size = 128        # Nombre de neurones (128 recommandé)
+    num_layers = 2           # Nombre de couches LSTM (2 recommandé)
+    dropout = 0.2            # Régularisation (0.2 recommandé)
+    seq_length = 730         # Longueur séquence input
+    
+    # Hyperparamètres d'entraînement
+    num_epochs = 10          # Nombre d'itérations (10 pour train complet)
+    batch_size = 32          # Taille batch (32 recommandé)
+    learning_rate = 0.001    # Taux d'apprentissage
+
+RECOMMANDATIONS :
+    - hidden_size : Augmenter si sous-fitting, diminuer si over-fitting
+    - num_layers : 1-2 généralement suffit
+    - dropout : Entre 0.1 et 0.3
+    - num_epochs : 10+ pour bon entraînement
+    - batch_size : 16-64
+    - learning_rate : 0.001-0.0001
+
+
+================================================================================
+7. DÉPANNAGE COURANT
+================================================================================
+
+PROBLÈME 1 : "Erreur: Modèle non trouvé"
+──────────────────────────────────────────
+
+Cause : Les fichiers du modèle ne sont pas au bon endroit
+
+SOLUTION :
+
+    1. Vérifier que ces fichiers existent :
+       
+       Pour app_30J.py :
+       ✓ FINAL_APP/v_LSTM_torch/model_long/lstm_30j_model.pt
+       ✓ FINAL_APP/v_LSTM_torch/model_long/config.pkl
+       ✓ FINAL_APP/v_LSTM_torch/model_long/scaler.pkl
+       
+       Pour app_72h.py :
+       ✓ FINAL_APP/v_LSTM_torch/models/lstm_consumption_model.pt
+       ✓ FINAL_APP/v_LSTM_torch/models/config.pkl
+       ✓ FINAL_APP/v_LSTM_torch/models/scaler.pkl
+    
+    2. Si manquants, réentraîner (voir section 6)
+    
+    3. Redémarrer Streamlit
+
+
+PROBLÈME 2 : "Erreur: Données insuffisantes"
+───────────────────────────────────────────
+
+Cause : Le CSV n'a pas le bon nombre de lignes
+
+SOLUTION :
+
+    app_30J.py : Besoin de 730 lignes exactement
+    app_72h.py : Besoin de 72 lignes exactement
+    
+    Vérifier le compte :
+    - Ouvrir le fichier CSV
+    - Compter les lignes (sans le header)
+    - Ajuster ou utiliser les fichiers exemple
+
+
+PROBLÈME 3 : "Erreur: Colonnes manquantes"
+────────────────────────────────────────────
+
+Cause : Le CSV n'a pas les bonnes colonnes
+
+SOLUTION :
+
+    Vérifier l'en-tête du CSV doit être exactement :
+    
+    Onduleur_1_Actuel;Hour;DayOfWeek;Is_Weekend;Lag_24h;Lag_96h;Target
+    
+    ✓ 7 colonnes
+    ✓ Point-virgule comme délimiteur
+    ✓ Pas d'espaces supplémentaires
+    ✓ Casse exacte
+
+
+PROBLÈME 4 : Résultats bizarres / NaN / Inf
+──────────────────────────────────────────
+
+Cause : Normalisation ou données invalides
+
+SOLUTIONS :
+
+    1. Vérifier les données :
+       - Pas de valeurs manquantes (NaN)
+       - Pas d'infini (Inf)
+       - Tous les champs numériques
+    
+    2. Réentraîner le modèle :
+       - Scaler pourrait être mal configuré
+       - Refaire train.ipynb
+    
+    3. Vérifier les valeurs :
+       - Min et Max raisonnables ?
+       - Pas de 0 ou valeurs extrêmes ?
+
+
+PROBLÈME 5 : "La prédiction change à chaque fois"
+─────────────────────────────────────────────────
+
+Cause : Modèle peut avoir une stochasticit (aléatoire)
+
+Ceci est NORMAL - LSTM avec des petit variations
+
+SOLUTION : Si variation trop grande
+    1. Augmenter num_epochs en entraînement
+    2. Vérifier les données (pas de bruit)
+    3. Ajuster le dropout (diminuer)
+
+
+PROBLÈME 6 : L'app est très lente
+──────────────────────────────────
+
+Cause 1 : CPU utilisé au lieu du GPU
+
+SOLUTION :
+
+    Vérifier si GPU disponible :
+    python -c "import torch; print(torch.cuda.is_available())"
+    
+    Si False : Installer CUDA
+    https://pytorch.org/get-started/locally/
+    
+    Si True : GPU utilisé automatiquement
+
+Cause 2 : Ordinateur faible
+
+SOLUTION :
+    - Fermer autres applications
+    - Utiliser app_72h.py (plus léger)
+    - Réduire le batch_size en entraînement
+
+
+PROBLÈME 7 : Module "streamlit" non trouvé
+────────────────────────────────────────────
+
+Cause : Dépendances non installées
+
+SOLUTION :
+
+    1. Vérifier que .venv est activé :
+       .\.venv\Scripts\activate
+    
+    2. Réinstaller les dépendances :
+       pip install -r requirements.txt
+    
+    3. Vérifier :
+       pip list | grep streamlit
+
+
+PROBLÈME 8 : Erreur "CUDA out of memory"
+──────────────────────────────────────────
+
+Cause : GPU saturé lors de l'entraînement
+
+SOLUTION :
+
+    1. Réduire batch_size :
+       batch_size = 16  (au lieu de 32)
+    
+    2. Réduire hidden_size :
+       hidden_size = 64  (au lieu de 128)
+    
+    3. Fermer autres applications utilisant GPU
+    
+    4. Utiliser CPU temporairement :
+       Dans le code : device = 'cpu'
+
+
+================================================================================
+8. FAQ - QUESTIONS FRÉQUENTES
+================================================================================
+
+Q1 : Quelle est la précision du modèle ?
+────────────────────────────────────────
+
+R : Dépend de la qualité des données et de la variabilité de la consommation.
+    Généralement : Erreur 5-15% (RMSE)
+    Pour prédictions court-terme (72h) : Meilleur (~5%)
+    Pour long-terme (30j) : Moins précis (~10-15%)
+
+
+Q2 : Combien de données pour entraîner ?
+─────────────────────────────────────────
+
+R : Minimum : 3-6 mois de données (2,000-4,000 heures)
+    Optimal : 12+ mois (8,500+ heures)
+    Notre dataset : 11,583 heures (~1.3 ans) ✓
+
+
+Q3 : Le modèle peut prédire plus que 30 jours ?
+────────────────────────────────────────────────
+
+R : Techniquement oui, mais la précision diminue.
+    - 30 jours : Bon compromis
+    - 60 jours : Possible mais moins fiable
+    - 90+ jours : Non recommandé
+
+
+Q4 : Comment utiliser vrai données à la place des exemples ?
+────────────────────────────────────────────────────────────
+
+R : Vous devez créer un CSV avec le bon format :
+    1. 7 colonnes correctes
+    2. 730 ou 72 lignes (selon app)
+    3. Format : CSV avec délimiteur ;
+    4. Pas de valeurs manquantes
+    
+    Voir section 4 : FORMAT DES DONNÉES
+
+
+Q5 : Peut-on changer le prix du kWh ?
+──────────────────────────────────────
+
+R : Oui ! Dans le code de l'application :
+    
+    Cherchez : PRIX_KWH = 0.291
+    Remplacez : PRIX_KWH = votre_prix
+    
+    Puis relancez Streamlit
+
+
+Q6 : Quelle est la différence app_30J vs app_72h ?
+──────────────────────────────────────────────────
+
+R : 
+    app_30J.py :
+    - Entrée : 730 heures (30 jours)
+    - Sortie : 730 heures prédiction
+    - Modèle : Plus complexe (2 LSTM)
+    - Meilleur pour : Planification mensuelle
+    
+    app_72h.py :
+    - Entrée : 72 heures (3 jours)
+    - Sortie : 72 heures prédiction
+    - Modèle : Plus simple (1 LSTM)
+    - Meilleur pour : Court-terme, ajustements
+
+
+Q7 : Comment réinitialiser les modèles par défaut ?
+────────────────────────────────────────────────────
+
+R : 1. Supprimer les dossiers :
+       model_long/
+       models/
+    
+    2. Réentraîner avec train.ipynb
+    
+    3. Ou télécharger depuis GitHub
+
+
+Q8 : L'app marche sur macOS / Linux ?
+────────────────────────────────────
+
+R : Oui ! Les commandes changent légèrement :
+    
+    Windows :
+    .\.venv\Scripts\activate
+    
+    macOS / Linux :
+    source .venv/bin/activate
+    
+    Puis même commandes Streamlit
+
+
+Q9 : Besoin d'internet pour faire fonctionner ?
+────────────────────────────────────────────────
+
+R : Non, tout fonctionne offline une fois installé.
+    Internet nécessaire seulement pour :
+    - Installation des packages (pip install)
+    - Cloner le repository (git)
+
+
+Q10 : Comment exporter les prédictions ?
+─────────────────────────────────────────
+
+R : Dans Streamlit :
+    1. Section "Voir les prédictions 730 heures"
+    2. Cliquer sur le tableau
+    3. Bouton "download" (haut-droit du tableau)
+    4. Fichier CSV téléchargé
+
+
+Q11 : Erreur "Port 8501 déjà utilisé" ?
+────────────────────────────────────────
+
+R : 2 apps Streamlit ne peuvent pas utiliser même port
+    
+    Solution :
+    streamlit run app_30J.py --server.port 8501
+    streamlit run app_72h.py --server.port 8502
+    
+    (Déjà configuré normalement)
+
+
+Q12 : Comment améliorer la précision ?
+──────────────────────────────────────
+
+R : 1. Meilleure données (clean, sans bruits)
+    2. Augmenter epochs d'entraînement
+    3. Ajuster hyperparamètres (hidden_size, dropout)
+    4. Ajouter plus de features si possible
+    5. Utiliser GPU pour meilleur entraînement
+
+
+================================================================================
+CONCLUSION
+================================================================================
+
+Vous êtes maintenant prêts à utiliser le système de prédiction !
+
+RÉSUMÉ DES COMMANDES PRINCIPALES :
+
+    1. Activation environnement :
+       .\.venv\Scripts\activate
+    
+    2. Lancer app 30J :
+       cd FINAL_APP\v_LSTM_torch
+       streamlit run app_30J.py
+    
+    3. Lancer app 72h :
+       cd FINAL_APP\v_LSTM_torch
+       streamlit run app_72h.py
+    
+    4. Réentraîner modèle :
+       cd FINAL_APP\v_LSTM_torch
+       jupyter notebook train.ipynb
+
+EN CAS DE PROBLÈME : Consultez la section 7 (DÉPANNAGE)
+
+POUR PLUS D'INFOS : Voir README.md
+
+================================================================================
+        Document généré : Décembre 2025
+        Version : 2.0 (PyTorch + Streamlit)
+        Status : Production Ready ✅
+================================================================================

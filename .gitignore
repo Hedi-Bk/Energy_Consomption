@@ -1,2 +1,9 @@
-18mois.csv
-dataset
+onduleur1_2.csv
+
+3.All_Dataset/
+.venv/                      
+__pycache__/
+.pytest_cache/
+
+DARTS_MODEL_FINAL/
+.ipynb_checkpoints/

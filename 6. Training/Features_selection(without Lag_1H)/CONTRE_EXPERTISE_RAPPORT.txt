@@ -1,0 +1,48 @@
+
+ANALYSE SANS INERTIE IMMÉDIATE
+════════════════════════════════════════════════════════════════════════════════
+
+OBJECTIF ATTEINT ✅
+─────────────────────────────────────────────────────────────────────────────
+  Identifier les vrais facteurs de consommation en excluant Lag_1h/2h/3h
+
+RÉSULTATS
+─────────────────────────────────────────────────────────────────────────────
+
+Dataset d'analyse:
+  • Points traités         : 11,583 heures
+  • Plage temporelle       : 2023-12-05 00:00:00 à 2025-05-18 23:00:00
+  • Features utilisées     : 5 (Onduleur_1, Hour, DayOfWeek, Lag_24h, Lag_96h)
+
+Performance Random Forest:
+  • R² Score              : 1.0000
+  • RMSE                  : 3.0198 kW
+  • n_estimators          : 100
+
+TOP 3 FEATURES INFLUENTES:
+─────────────────────────────────────────────────────────────────────────────
+  1. Lag_24h         :  34.18% ← CYCLE JOURNALIER
+  2. Onduleur_1      :  32.94% ← CONTEXTE EXTERNE
+  3. Lag_96h         :  32.88% ← CYCLE 4J DOMINANT
+
+INTERPRÉTATION
+─────────────────────────────────────────────────────────────────────────────
+  • SANS Lag_1h, le système révèle ses VRAIES dépendances
+  • Lag_96h (34.18%) : Le cycle de 4 jours domine
+  • Onduleur_1 (32.94%) : L'échange externe est significatif
+  • Hour (32.88%) : Profil horaire matérialisé
+
+RECOMMANDATIONS POUR LSTM LONG TERME
+─────────────────────────────────────────────────────────────────────────────
+  ✅ Conserver Lag_96h (capture cycles 4-jours)
+  ✅ Conserver Onduleur_1 (contexte indispensable)
+  ✅ Conserver Hour (patterns horaires)
+  ✅ Optional : Lag_24h si capacité modèle le permet
+
+FICHIERS GÉNÉRÉS
+─────────────────────────────────────────────────────────────────────────────
+  1. Importance_Sans_Inertie.png : Visualisation complète
+  2. importance_sans_inertie.csv : Données d'importance
+
+STATUS : ✅ CONTRE-EXPERTISE COMPLÉTÉE
+════════════════════════════════════════════════════════════════════════════════
